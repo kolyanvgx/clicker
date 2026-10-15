@@ -1,0 +1,19 @@
+name: Build AutoClickerPro
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dylib
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang -dynamiclib -arch arm64 -isysroot "$SDK" -miphoneos-version-min=13.0 -fobjc-arc -O2 \
+            -framework UIKit -framework WebKit -framework Foundation \
+            -install_name @rpath/AutoClickerPro.dylib \
+            -o AutoClickerPro.dylib AutoClickerPro.m
+          codesign -f -s - AutoClickerPro.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AutoClickerPro
+          path: AutoClickerPro.dylib
